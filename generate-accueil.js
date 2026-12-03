@@ -19,6 +19,9 @@ const comp = require('./site-composants.js');
 
 const ROOT = __dirname;
 const SITE = shell.SITE, C = SITE.evenement, CT = SITE.contact, D = SITE.deplacement, P = SITE.pages;
+const [, FIN_M, FIN_J] = C.fin.split('-');
+const ECONOMIE = C.prixHabituel ? (Math.round((Number(C.prixHabituel) - Number(C.prix)) * 100) / 100).toFixed(2) : null;
+const PHOTO_EV = Object.assign({ carte: '/images/accueil/photo-interieur-cuir-noir.webp', section: '/images/accueil/photo-interieur-cuir-creme.webp' }, C.photos || {});
 const OFFRES = JSON.parse(fs.readFileSync(path.join(ROOT, 'offres.json'), 'utf8'));
 // Avis Google : avis.json, mis a jour au build par scripts/avis-google.js.
 const AVIS_G = JSON.parse(fs.readFileSync(path.join(ROOT, 'avis.json'), 'utf8'));
@@ -55,7 +58,7 @@ const T = {
         ligne: (rue, ville) => `Atelier au ${rue}, ${ville} · <strong>déplacement offert sur Genève</strong>`,
         ctaFormules: 'Voir les formules et prix', wa: 'ou écrivez-nous sur WhatsApp',
         note: () => `${noteTxt('fr')} sur Google · ${AVIS_G.nombre} avis`, horaires: '7 j/7, 7h30–22h',
-        carte: { dates: 'jusqu’au 30.11', texte: 'Habitacle, sièges, tapis, vitres et coffre : l’intérieur au tarif hiver.', lien: 'Je réserve →' },
+        carte: { dates: `jusqu’au ${FIN_J}.${FIN_M}`, lien: 'Je réserve →' },
         bandeLabel: 'Nos prestations',
         bande: ['Atelier', 'Polish', 'Céramique', 'Lavage à domicile', 'Shampoing sièges', 'Jantes', 'Detailing'],
         packsSous: { argent: 'Le lavage complet, dehors et dedans', or: 'Le lavage complet, intérieur remis à neuf', diamant: 'Le detailing haut de gamme' },
@@ -87,7 +90,7 @@ const T = {
             ['ciel-etoile', 'Ciel étoilé', 'Fibres optiques posées à la main dans le pavillon.'],
             ['nettoyage-chassis', 'Châssis & moteur', 'Châssis, compartiment moteur et passages de roue, par exemple avant la visite technique.'],
         ],
-        offreJusqu: 'jusqu’au 30 novembre', apartirOffre: 'À partir de', offreValable: 'Offre valable jusqu’au 30 novembre 2026.',
+        offreJusqu: `jusqu’au ${shell.dateLongue(C.fin, 'fr', false)}`, apartirOffre: 'À partir de', offreValable: `Offre valable jusqu’au ${shell.dateLongue(C.fin, 'fr')}.`, auLieu: 'au lieu de', economie: e => `soit ${e}\u00a0CHF d’économie`,
         avisH2: 'Ils en parlent mieux que nous.', avisNote: () => `${AVIS_G.nombre} avis Google →`, avisSource: 'Avis Google',
         deplH2: 'Combien coûte le déplacement ?', deplTxt: 'À l’atelier, aucun frais. Pour un lavage chez vous, tapez votre adresse ou votre commune, ou touchez la carte.',
         deplLabel: 'Adresse ou commune de la voiture', deplPlaceholder: 'Ex. Rue de la Gare 1, Nyon', deplVide: 'Votre commune', deplNote: 'Tapez une adresse ou touchez la carte',
@@ -135,7 +138,7 @@ const T = {
         ligne: (rue, ville) => `Workshop at ${rue}, ${ville === 'Genève' ? 'Geneva' : ville} · <strong>travel included in Geneva</strong>`,
         ctaFormules: 'See packs and prices', wa: 'or message us on WhatsApp',
         note: () => `${noteTxt('en')} on Google · ${AVIS_G.nombre} reviews`, horaires: '7 days a week, 7:30am–10pm',
-        carte: { dates: 'until 30 Nov', texte: 'Cabin, seats, mats, windows and boot: the interior at the winter rate.', lien: 'Book now →' },
+        carte: { dates: `until ${Number(FIN_J)} ${shell.dateLongue(C.fin, 'en', false).split(' ')[1].slice(0, 3)}`, lien: 'Book now →' },
         bandeLabel: 'Our services',
         bande: ['Workshop', 'Polish', 'Ceramic', 'Car wash at home', 'Seat shampoo', 'Rims', 'Detailing'],
         packsSous: { argent: 'The full wash, outside and in', or: 'The full wash, interior brought back', diamant: 'High-end detailing' },
@@ -167,7 +170,7 @@ const T = {
             ['ciel-etoile', 'Starlight headliner', 'Fibre optics fitted by hand in the roof lining.'],
             ['nettoyage-chassis', 'Chassis & engine', 'Chassis, engine bay and wheel arches, for example before the vehicle inspection.'],
         ],
-        offreJusqu: 'until 30 November', apartirOffre: 'From', offreValable: 'Offer valid until 30 November 2026.',
+        offreJusqu: `until ${shell.dateLongue(C.fin, 'en', false)}`, apartirOffre: 'From', offreValable: `Offer valid until ${shell.dateLongue(C.fin, 'en')}.`, auLieu: 'instead of', economie: e => `you save CHF\u00a0${e}`,
         avisH2: 'They say it better than we do.', avisNote: () => `${AVIS_G.nombre} Google reviews →`, avisSource: 'Google review, in French',
         deplH2: 'How much is the travel fee?', deplTxt: 'Nothing at the workshop. For a wash at your place, type your address or municipality, or tap the map.',
         deplLabel: 'Address or municipality of the car', deplPlaceholder: 'E.g. Rue de la Gare 1, Nyon', deplVide: 'Your municipality', deplNote: 'Type an address or tap the map',
@@ -265,9 +268,9 @@ function hero(L) {
                 </div>
                 ${shell.evenementActif() ? `<a href="#offre-${C.id}" class="mk-a-hero__carte mk-a-hero__carte--hiver mk-in mk-d5" data-concours data-promo-from="${C.debut}" data-promo-until="${C.fin}">
                     <span class="mk-a-hero__carte-haut"><span class="mk-eb--hiver">${FLOCON}${esc(C[L].eb)}</span><span class="mk-pastille">${t.carte.dates}</span></span>
-                    <span class="mk-lot mk-lot--petit mk-lot--photo mk-lot--givre" aria-hidden="true" data-neige><img class="mk-lot__photo" src="/images/accueil/photo-interieur-cuir-noir.webp" alt="" decoding="async"></span>
+                    <span class="mk-lot mk-lot--petit mk-lot--photo mk-lot--givre" aria-hidden="true" data-neige><img class="mk-lot__photo" src="${PHOTO_EV.carte}" alt="" decoding="async"></span>
                     <span class="mk-a-hero__carte-titre">${esc(C[L].titre)}</span>
-                    <span class="mk-a-hero__carte-texte">${t.carte.texte}</span>
+                    <span class="mk-a-hero__carte-texte">${esc(C[L].carte)}</span>
                     <span class="mk-a-hero__carte-lien">${t.carte.lien}</span>
                 </a>` : ''}
             </div>
@@ -296,7 +299,12 @@ function carteFormule(p, L) {
                     <h3 class="mk-formule__nom">${esc(nomCourt)}</h3>
                     <p class="mk-formule__sous">${esc(t.packsSous[p.id])} · ${nbsp(esc(d.duree))}</p>
                     <p class="mk-formule__des">${t.apartir}</p>
-                    <p class="mk-formule__prix"><span>${p.prix}</span> ${t.ttc}</p>
+${shell.promoPack(p.id) ? `                    <div data-promo-from="${C.debut}" data-promo-until="${C.fin}">
+                        <span class="mk-formule__badge mk-formule__badge--promo">${esc(C[L].eb)}</span>
+                        <p class="mk-formule__prix"><span>${C.prix}</span> ${t.ttc}</p>
+                        <p class="mk-formule__barre">${t.auLieu} <s>${p.prix}\u00a0CHF</s> · ${t.offreJusqu}</p>
+                    </div>
+                    <template data-promo-expired-after="${C.fin}"><p class="mk-formule__prix"><span>${p.prix}</span> ${t.ttc}</p></template>` : `                    <p class="mk-formule__prix"><span>${p.prix}</span> ${t.ttc}</p>`}
                     <ul class="mk-formule__liste">
 ${d.inclus.map(x => `                        <li>${COCHE(principal ? '#FFCC00' : '#0E0E10')}<span>${esc(x)}</span></li>`).join('\n')}
                     </ul>
@@ -427,6 +435,9 @@ ${t.atelierLignes.map(([id, nom, txt]) => { const p = presta(id); return `      
 // reserve via SumUp des que offres.json porte le service "${C.id}" avec ses
 // identifiants ; d'ici la, il ouvre WhatsApp avec un message pre-rempli.
 function boutonOffre(L) {
+    const label0 = `${esc(C[L].cta)}${FLECHE}`;
+    // Offre sur un pack : la reservation du pack lui-meme (acompte habituel).
+    if (C.pack) return `<button type="button" class="mk-btn mk-btn--jaune mk-btn--grand mk-reflet" onclick="ccwLocationModalOpen('${C.pack}')">${label0}</button>`;
     const o = (OFFRES.evenements || []).find(x => x.id === C.id);
     const pret = o && o.sumup && Object.values(o.sumup).some(v => v && v.service && v.variant);
     if (o && o.prix !== C.prix) throw new Error(`[evenement/${C.id}] prix different : site.json="${C.prix}", offres.json="${o.prix}".`);
@@ -455,16 +466,17 @@ function concours(L) {
                     <div class="mk-a-offre__inclus">
                         <p class="mk-a-offre__inclus-titre">${esc(e.inclusTitre)}</p>
                         <ul class="mk-a-concours__etapes">
-${e.inclus.map(x => `                            <li class="mk-carte-in">${COCHE('#FFCC00')}${esc(x)}</li>`).join('\n')}
+${shell.inclusEvenement(L).map(x => `                            <li class="mk-carte-in">${COCHE('#FFCC00')}${esc(x)}</li>`).join('\n')}
                         </ul>
                     </div>
                     <p class="mk-a-offre__prix"><small>${t.apartirOffre}</small> ${prix}</p>
+                    ${C.prixHabituel ? `<p class="mk-a-offre__barre">${t.auLieu} <s>${C.prixHabituel}\u00a0CHF</s>, ${t.economie(ECONOMIE)}</p>` : ''}
                     <div class="mk-a-concours__ctas">
                         ${boutonOffre(L)}
                     </div>
-                    <p class="mk-a-offre__valable">${t.offreValable}</p>
+                    <p class="mk-a-offre__valable">${t.offreValable}${e.acompte ? ` ${esc(e.acompte)}` : ''}</p>
                 </div>
-                <div class="mk-lot mk-lot--grand mk-lot--photo mk-lot--givre mk-incline" aria-hidden="true"><img class="mk-lot__photo" src="/images/accueil/photo-interieur-cuir-creme.webp" alt="" loading="lazy" decoding="async"></div>
+                <div class="mk-lot mk-lot--grand mk-lot--photo mk-lot--givre mk-incline" aria-hidden="true"><img class="mk-lot__photo" src="${PHOTO_EV.section}" alt="" loading="lazy" decoding="async"></div>
             </div>
         </div>
     </section>`;

@@ -40,6 +40,9 @@ const SITE = JSON.parse(fs.readFileSync(path.join(__dirname, 'site.json'), 'utf8
 // 12.11.2026, en remplacement du jeu-concours annule. Les noms internes
 // (data-concours, repere CCW:CONCOURS) restent ceux du mecanisme d'origine.
 const C = SITE.evenement;
+// Offre sur un pack (C.pack) : prix de reference relu dans offres.json.
+const OFFRES_EV = JSON.parse(fs.readFileSync(path.join(__dirname, 'offres.json'), 'utf8'));
+const PACK_EV = C && C.pack ? OFFRES_EV.packs.find(p => p.id === C.pack) : null;
 
 const MOIS = {
     fr: ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'],
@@ -55,9 +58,18 @@ function verifierConcours() {
     }
     if (C.fin < C.debut) throw new Error(`site.json : l'evenement finit (${C.fin}) avant de commencer (${C.debut}).`);
     ['fr', 'en'].forEach(l => {
-        ['eb', 'titre', 'cta', 'court', 'bandeau'].forEach(k => {
+        ['eb', 'titre', 'accroche', 'texte', 'inclusTitre', 'cta', 'court', 'bandeau', 'pastille', 'carte'].concat(C.pack ? ['acompte'] : ['inclus']).forEach(k => {
             if (!C[l] || !C[l][k]) throw new Error(`site.json : evenement.${l}.${k} manquant.`);
         });
+    });
+    if (C.pack) {
+        if (!PACK_EV) throw new Error(`site.json : evenement.pack "${C.pack}" absent de offres.json.`);
+        // Prix barre = prix reellement pratique (art. 16 OIP) : celui du pack, pas un arrondi.
+        if (C.prixHabituel !== PACK_EV.prix) throw new Error(`site.json : evenement.prixHabituel="${C.prixHabituel}" different du prix du pack dans offres.json ("${PACK_EV.prix}").`);
+        if (!(Number(C.prix) < Number(C.prixHabituel))) throw new Error(`site.json : le prix de l'offre (${C.prix}) n'est pas inferieur au prix habituel (${C.prixHabituel}).`);
+    }
+    Object.values(C.photos || {}).forEach(src => {
+        if (!fs.existsSync(path.join(__dirname, 'public', src))) throw new Error(`site.json : photo de l'evenement introuvable dans public/ : ${src}`);
     });
 }
 verifierConcours();
@@ -73,6 +85,29 @@ function dateLongue(iso, langue, avecAnnee = true) {
     const jour = langue === 'fr' && j === 1 ? '1er' : String(j);
     return `${jour} ${MOIS[langue][m - 1]}${avecAnnee ? ' ' + a : ''}`;
 }
+
+// Jetons des textes de l'evenement, remplaces une fois ici : tous les blocs
+// (bandeau, pastille, accueil, Promos) lisent les memes chiffres.
+(function remplirJetons() {
+    const economie = C.prixHabituel ? (Math.round((Number(C.prixHabituel) - Number(C.prix)) * 100) / 100).toFixed(2) : null;
+    const val = (k, l) => ({ prix: C.prix, prixCourt: C.prix.replace(/\.00$/, ''), habituel: C.prixHabituel, economie, finCourt: dateLongue(C.fin, l, false) })[k];
+    const remplir = (txt, l) => txt.replace(/\{([a-zA-Z]+)\}/g, (m, k) => {
+        const v = val(k, l);
+        if (!v) throw new Error(`site.json : jeton ${m} inconnu ou vide dans l'evenement.`);
+        return v;
+    });
+    ['fr', 'en'].forEach(l => {
+        Object.keys(C[l]).forEach(k => { C[l][k] = Array.isArray(C[l][k]) ? C[l][k].map(x => remplir(x, l)) : remplir(C[l][k], l); });
+        if (C.whatsapp && C.whatsapp[l]) C.whatsapp[l] = remplir(C.whatsapp[l], l);
+    });
+})();
+
+// Ce que comprend l'offre : la liste du pack (offres.json), sinon celle de site.json.
+const inclusEvenement = langue => PACK_EV ? PACK_EV[langue].inclus : C[langue].inclus;
+
+// Offre en cours sur ce pack ? Entre debut et fin seulement : avant le debut,
+// aucun prix promotionnel n'est publie.
+const promoPack = id => !!(C.pack && C.pack === id && AUJOURDHUI >= C.debut && AUJOURDHUI <= C.fin);
 
 // Veille d'une date ISO, sans fuseau (calcul calendaire pur).
 function veille(iso) {
@@ -131,8 +166,8 @@ const ICO_WA = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stro
 // jaune, fixe en bas a droite, fermable (masque pour la visite). Servie `hidden`,
 // revelee par son script uniquement entre debut et fin du concours.
 const TXT_PASTILLE = {
-    fr: { eb: C.fr.eb, titre: C.fr.titre, texte: 'Jusqu’au 30 novembre, je réserve →', masquer: 'Fermer' },
-    en: { eb: C.en.eb, titre: C.en.titre, texte: 'Until 30 November, book now →', masquer: 'Close' },
+    fr: { eb: C.fr.eb, titre: C.fr.titre, texte: C.fr.pastille, masquer: 'Fermer' },
+    en: { eb: C.en.eb, titre: C.en.titre, texte: C.en.pastille, masquer: 'Close' },
 };
 const ICO_FLOCON = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v20M4.2 6.5l15.6 11M4.2 17.5l15.6-11M9.5 3.8 12 6l2.5-2.2M9.5 20.2 12 18l2.5 2.2M2.9 9.8l3.4.9-.6 3.3M21.1 14.2l-3.4-.9.6-3.3M2.9 14.2l3.4-.9-.6-3.3M21.1 9.8l-3.4.9.6 3.3"/></svg>';
 
@@ -211,7 +246,16 @@ function blocConcoursOffres(langue) {
             <div class="premium-card rounded-3xl p-8 md:p-12" style="border-color:rgba(212,175,55,.35);">
                 <p class="hero-eyebrow mb-4">${esc(t.eb)} · ${fr ? `jusqu’au ${au}` : `until ${au}`}</p>
                 <h2 class="text-3xl md:text-5xl font-display font-bold text-white tracking-tight leading-[0.95] mb-6">${esc(t.titre)}</h2>
-                <p class="text-gray-400 font-light leading-relaxed mb-8 max-w-2xl">${esc(t.texte)} ${fr ? 'Habitacle, sièges et tapis aspirés, vitres nettoyées à l’intérieur et à l’extérieur, coffre aspiré.' : 'Cabin, seats and mats vacuumed, windows cleaned inside and out, boot vacuumed.'}</p>
+                <p class="text-gray-300 font-light leading-relaxed mb-4 max-w-2xl">${esc(t.accroche)}</p>
+                <p class="text-gray-400 font-light leading-relaxed mb-6 max-w-2xl">${esc(t.texte)}</p>
+                <p class="text-white font-display font-bold text-sm uppercase tracking-widest mb-3">${esc(t.inclusTitre)}</p>
+                <ul class="space-y-2 text-sm font-light text-gray-300 mb-6">
+${inclusEvenement(langue).map(x => `                    <li class="flex gap-3"><span class="text-gold-400" aria-hidden="true">✓</span><span>${esc(x)}</span></li>`).join('\n')}
+                </ul>
+                ${C.prixHabituel ? `<p class="text-xs uppercase tracking-widest text-gray-400">${fr ? 'À partir de' : 'From'}</p>
+                <p class="text-gold-400 font-display font-semibold text-3xl mb-1">${C.prix} <span class="text-sm">${fr ? 'CHF TTC' : 'CHF incl. VAT'}</span></p>
+                <p class="text-gray-400 text-xs mb-2">${fr ? 'au lieu de' : 'instead of'} <span style="text-decoration:line-through">${C.prixHabituel} CHF</span></p>` : ''}
+                ${t.acompte ? `<p class="text-gray-400 text-xs mb-8 max-w-2xl">${esc(t.acompte)}</p>` : ''}
                 <a href="${lienConcours(langue, null)}" class="cta-star inline-block bg-gold-400 border border-gold-400 text-charcoal-900 font-display font-bold tracking-widest uppercase py-4 px-10 rounded-full hover:bg-gold-500 transition-all">
                     ${esc(t.cta)}
                 </a>
@@ -587,6 +631,6 @@ module.exports = {
     header, footer, appelFinal, alternes, arbreMenu, urlPrestation, urlReserver, PRESTATIONS, UI,
     head, CSP,
     SITE, dateLongue, veille, url, esc,
-    gardeInline, carteConcours, evenementActif, AUJOURDHUI, blocFinDePage, blocConcoursOffres, repere, repereFinDePage,
+    gardeInline, carteConcours, evenementActif, promoPack, inclusEvenement, AUJOURDHUI, blocFinDePage, blocConcoursOffres, repere, repereFinDePage,
     JS_MAINTENANT,
 };

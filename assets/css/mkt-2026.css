@@ -712,3 +712,9 @@ main:not(.mk-accueil)>section.mk-legal :is(h2,h3){font-size:clamp(22px,2.6vw,28p
 .mk-a-hero__carte--hiver .mk-eb--hiver{color:#1F5A8C}
 .mk-a-hero__carte--hiver .mk-lot--givre{box-shadow:0 0 0 2px #D6EAF7}
 .mk-a-hero__carte--hiver .mk-a-hero__carte-lien{color:#1F5A8C}
+
+/* Offre du mois sur un pack (site.json "evenement".pack, 03.12.2026) */
+.mk-formule__badge--promo{background:var(--mk-noir);color:var(--mk-jaune)}
+.mk-formule__barre{margin:6px 0 0;font-size:13px;font-weight:600;opacity:.75}
+.mk-formule__barre s,.mk-a-offre__barre s{text-decoration-thickness:2px}
+.mk-a-offre__barre{margin:6px 0 0;font-size:15px;font-weight:600;color:#C9C6BE}

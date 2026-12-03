@@ -19,7 +19,7 @@ const fs = require('fs');
 const path = require('path');
 const shell = require('./site-shell.js');
 
-const { SITE, esc, PRESTATIONS, urlPrestation } = shell;
+const { SITE, esc, PRESTATIONS, urlPrestation, promoPack, dateLongue } = shell;
 const OFFRES = JSON.parse(fs.readFileSync(path.join(__dirname, 'offres.json'), 'utf8'));
 const lireJson = f => { const p = path.join(__dirname, f); return fs.existsSync(p) ? JSON.parse(fs.readFileSync(p, 'utf8')) : null; };
 const BLOG = lireJson('blog.json') || { articles: [] };
@@ -95,9 +95,19 @@ ${items.map(i => `                    <li class="flex gap-3"><span class="text-g
 function carteOffre(o, type, langue, { prix = true, action = 'reserver' } = {}) {
     const t = T[langue], d = o[langue];
     const badge = o.badge ? `<span class="absolute -top-3 left-6 bg-gold-400 text-charcoal-900 text-[10px] font-display font-bold tracking-widest uppercase py-1 px-3 rounded-full">${o.badge[langue]}</span>` : '';
+    // Offre du mois sur ce pack (site.json "evenement") : bloc date, prix barre =
+    // prix du pack. Le prix normal revient seul au lendemain de la fin (template).
+    const C = SITE.evenement, promo = type === 'pack' && prix && promoPack(o.id);
+    const prixNormal = `<p class="text-gold-400 font-display font-semibold text-3xl mb-1">${o.prix} <span class="text-sm">${t.ttc}</span></p>`;
     const blocPrix = !prix ? '' : type === 'pack'
         ? `<p class="text-xs uppercase tracking-widest text-gray-400 mt-2">${t.apartir}</p>
-                <p class="text-gold-400 font-display font-semibold text-3xl mb-1">${o.prix} <span class="text-sm">${t.ttc}</span></p>
+                ${promo ? `<div data-promo-from="${C.debut}" data-promo-until="${C.fin}">
+                    <span class="absolute -top-3 left-6 bg-gold-400 text-charcoal-900 text-[10px] font-display font-bold tracking-widest uppercase py-1 px-3 rounded-full">${esc(C[langue].eb)}</span>
+                    <p class="text-gold-400 font-display font-semibold text-3xl mb-1">${C.prix} <span class="text-sm">${t.ttc}</span></p>
+                    <p class="text-gray-400 text-xs mb-1">${t.auLieu} <span style="text-decoration:line-through">${o.prix} CHF</span> · ${langue === 'fr' ? 'jusqu’au' : 'until'} ${dateLongue(C.fin, langue, false)}</p>
+                    <p class="text-gray-500 text-[11px] leading-snug mb-2">${esc(C[langue].acompte)}</p>
+                </div>
+                <template data-promo-expired-after="${C.fin}">${prixNormal}</template>` : prixNormal}
                 <p class="text-gray-400 text-xs mb-4">${t.duree} : ${d.duree}</p>`
         : `<p class="text-xs uppercase tracking-widest text-gray-400 mt-2">${t.apartir}</p>
                 <p class="text-gold-400 font-display font-semibold text-3xl mb-1">${o.prix} <span class="text-sm">${t.ttc}</span></p>

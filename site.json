@@ -23,44 +23,46 @@
     "rouge":  { "prix": "59.90", "districts": ["Jura–Nord vaudois", "Broye–Vully", "Lavaux–Oron", "Riviera–Pays-d'Enhaut", "Aigle"] }
   },
   "evenement": {
-    "_comment": "Evenement mis en avant (accueil, bandeau, pastille, page Offres). Dates declarees une seule fois : le build echoue si un bloc porte une autre date, et les blocs ne sont plus generes apres la fin (reconstruction quotidienne). Remplace le jeu-concours de novembre, annule le 12.11.2026.",
-    "id": "hiver",
-    "debut": "2026-11-12",
-    "fin": "2026-11-30",
-    "prix": "89.00",
+    "_comment": "Evenement mis en avant (accueil, bandeau, pastille, page Promos, et carte du pack si \"pack\" est renseigne). Dates et prix declares une seule fois. Jetons dans les textes : {prix} {prixCourt} {habituel} {economie} {finCourt}. \"habituel\" doit etre le prix du pack dans offres.json (prix de reference reel, art. 16 OIP). Les blocs ne sont plus generes apres la fin (reconstruction quotidienne) et le garde-fou JS les retire la nuit meme. Acompte en ligne : celui du pack, la remise est deduite du solde (decision du 03.12.2026).",
+    "id": "diamant-decembre",
+    "debut": "2026-12-03",
+    "fin": "2026-12-31",
+    "pack": "diamant",
+    "prix": "229.00",
+    "prixHabituel": "320.20",
+    "photos": {
+      "carte": "/images/accueil/photo-interieur-cuir-noir.webp",
+      "section": "/images/accueil/photo-mousse-suv.webp"
+    },
     "whatsapp": {
-      "fr": "Bonjour, je souhaite réserver le lavage intérieur à 89 CHF (offre d’hiver).",
-      "en": "Hello, I would like to book the interior wash at CHF 89 (winter offer)."
+      "fr": "Bonjour, je souhaite réserver le Pack Diamant à {prixCourt} CHF (offre de décembre).",
+      "en": "Hello, I would like to book the Diamond Pack at CHF {prixCourt} (December offer)."
     },
     "fr": {
-      "eb": "Offre d’hiver",
-      "titre": "Lavage intérieur à 89 CHF",
-      "accroche": "Il fait froid, il pleut et la neige arrive… À chaque trajet, les chaussures mouillées laissent des traces sur les tapis. Cet hiver, l’intérieur de votre véhicule aussi mérite le meilleur.",
-      "texte": "Pour votre confort, Clean Cars Wash vous propose le lavage intérieur au tarif hiver.",
-      "inclus": [
-        "Nettoyage de l’habitacle avec aspiration des sièges et des tapis",
-        "Nettoyage des vitres à l’intérieur et à l’extérieur",
-        "Aspiration du coffre"
-      ],
-      "inclusTitre": "Votre lavage comprend",
-      "cta": "Je réserve mon lavage à 89 CHF",
-      "court": "Lavage intérieur à 89 CHF, jusqu’au 30 novembre",
-      "bandeau": "Offre d’hiver : lavage intérieur à 89 CHF jusqu’au 30 novembre →"
+      "eb": "Offre de décembre",
+      "titre": "Pack Diamant à {prixCourt} CHF",
+      "accroche": "Jusqu’au {finCourt}, notre detailing le plus complet passe à {prix} CHF au lieu de {habituel} CHF : {economie} CHF d’économie.",
+      "texte": "En atelier à Genève ou chez vous, à Genève et dans le canton de Vaud.",
+      "inclusTitre": "Le Pack Diamant comprend",
+      "cta": "Je réserve mon Pack Diamant",
+      "court": "Pack Diamant à {prixCourt} CHF, jusqu’au {finCourt}",
+      "bandeau": "Offre de décembre : Pack Diamant à {prixCourt} CHF au lieu de {habituel} CHF jusqu’au {finCourt} →",
+      "pastille": "Jusqu’au {finCourt}, je réserve →",
+      "carte": "Cire premium, soin cuir et traitement anti-odeur : {economie} CHF d’économie.",
+      "acompte": "L’acompte en ligne reste celui du Pack Diamant, la remise est déduite du solde réglé sur place."
     },
     "en": {
-      "eb": "Winter offer",
-      "titre": "Interior wash for CHF 89",
-      "accroche": "It’s cold, it’s raining and snow is on its way… Every trip, wet shoes leave marks on the mats. This winter, your car’s interior deserves the best too.",
-      "texte": "For your comfort, Clean Cars Wash offers the interior wash at the winter rate.",
-      "inclus": [
-        "Cabin cleaning with seats and mats vacuumed",
-        "Windows cleaned inside and out",
-        "Boot vacuumed"
-      ],
-      "inclusTitre": "Your wash includes",
-      "cta": "Book my CHF 89 wash",
-      "court": "Interior wash for CHF 89, until 30 November",
-      "bandeau": "Winter offer: interior wash for CHF 89 until 30 November →"
+      "eb": "December offer",
+      "titre": "Diamond Pack for CHF {prixCourt}",
+      "accroche": "Until {finCourt}, our most complete detailing drops to CHF {prix} instead of CHF {habituel}: you save CHF {economie}.",
+      "texte": "At our Geneva workshop or at your place, across Geneva and the canton of Vaud.",
+      "inclusTitre": "The Diamond Pack includes",
+      "cta": "Book my Diamond Pack",
+      "court": "Diamond Pack for CHF {prixCourt}, until {finCourt}",
+      "bandeau": "December offer: Diamond Pack for CHF {prixCourt} instead of CHF {habituel} until {finCourt} →",
+      "pastille": "Until {finCourt}, book now →",
+      "carte": "Premium wax, leather care and anti-odour treatment: save CHF {economie}.",
+      "acompte": "The online deposit stays the regular Diamond Pack one, the discount comes off the balance paid on site."
     }
   },
   "pages": {
